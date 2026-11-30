@@ -4547,7 +4547,7 @@
     "contentFingerprint": "97d24e34c2f2221b26441970a195abf7ef9ef3624cc777ff3c5bdf64d2ba3af0",
     "extractorVersion": "2.0.1",
     "status": "removed",
-    "consecutiveFetchFailures": 182,
+    "consecutiveFetchFailures": 183,
     "lastSuccessfulFetchAt": "2026-08-12T15:16:21.541Z"
   },
   {
@@ -5570,10 +5570,10 @@
     "extractionEvidence": null,
     "qualityScore": {
       "targetGameConfidence": 1,
-      "formatConfidence": 0.8,
+      "formatConfidence": 1,
       "seasonConfidence": 1,
       "teamConfidence": 0.79,
-      "overallConfidence": 0.897
+      "overallConfidence": 0.937
     },
     "pokemonNameResolutionStats": {
       "exact": 5,
@@ -5583,12 +5583,12 @@
       "unresolved": 1
     },
     "firstCollectedAt": "2026-09-10T16:27:15.845Z",
-    "lastCollectedAt": "2026-09-10T16:27:15.845Z",
-    "contentFingerprint": "b3eb555e3acffdf6667ad6202b35716b733a2e5b392bd39ef3d295dc9caf8ae4",
+    "lastCollectedAt": "2026-11-30T01:38:52.657Z",
+    "contentFingerprint": "8b1c031f2a9ab462d6ee2896dbc9288cc967f13a7732eb2c7db7aba87c9db84a",
     "extractorVersion": "2.0.1",
     "status": "active",
     "consecutiveFetchFailures": 0,
-    "lastSuccessfulFetchAt": "2026-09-10T16:27:15.845Z"
+    "lastSuccessfulFetchAt": "2026-11-30T01:38:52.657Z"
   },
   {
     "id": "note-n42a5f49bdc26",
