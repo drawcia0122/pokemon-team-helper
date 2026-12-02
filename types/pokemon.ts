@@ -72,6 +72,7 @@ export type Regulation = {
   allowedPokemonSlugs: string[];
   bannedPokemonSlugs: string[];
   notes: string[];
+  verification?: "provisional";
   isAvailable: boolean;
   displayOrder: number;
   sourceUrl: string;

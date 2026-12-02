@@ -1,7 +1,5 @@
 import appMetaData from "@/data/appMeta.json";
 import pokemonData from "@/data/pokemon.json";
-import regulationAData from "@/data/regulations/regulation-m-a.json";
-import regulationBData from "@/data/regulations/regulation-m-b.json";
 import {
   compareArticleRegulation,
   selectSeasonForArticleImport
@@ -12,18 +10,21 @@ import {
   getLatestSeasonId,
   getRegulationAvailabilitySummary,
   getRegulationForSeason,
+  getRegulationDefinitions,
+  getSeasonMeta,
   getSeasonDefinitions,
   getSeasonOptions,
   resolveArticleSeasonId,
   resolveStoredSeasonId,
   selectLatestSeasonDefinition
 } from "@/lib/regulations";
+import { getAdvisorMoveAccuracy } from "@/lib/advisorMoveQuality";
+import { parseStoredTeam, serializeTeam } from "@/lib/teamStorage";
 import { validateRegulationDefinitions } from "@/lib/regulationValidation";
 import type { BuildArticle } from "@/types/buildArticle";
 import type {
   AppMeta,
   PokemonEntry,
-  RegulationDefinition,
   SeasonDefinition,
   TeamSlot
 } from "@/types/pokemon";
@@ -37,10 +38,7 @@ function assert(condition: unknown, message: string): asserts condition {
 const appMeta = appMetaData as AppMeta;
 const articles = getBuildArticles();
 const pokemon = pokemonData as PokemonEntry[];
-const regulations = [
-  regulationAData as RegulationDefinition,
-  regulationBData as RegulationDefinition
-];
+const regulations = getRegulationDefinitions();
 const july18Jst = new Date("2026-07-18T12:00:00+09:00");
 const regulationBArticle = articles.find(
   (article) => article.builderSeasonId === "season-m3"
@@ -64,7 +62,7 @@ assert(
 );
 assert(
   JSON.stringify(getSeasonDefinitions().map((season) => season.id)) ===
-    JSON.stringify(["season-m4", "season-m3", "season-m2", "season-m1"]),
+    JSON.stringify([9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => `season-m${n}`)),
   "シーズン一覧が新しい順ではありません"
 );
 
@@ -210,7 +208,7 @@ assert(
 const noActiveSeasonTime = new Date("2030-01-01T12:00:00+09:00");
 assert(
   selectLatestSeasonDefinition(appMeta.seasons, noActiveSeasonTime)?.id ===
-    "season-m4",
+    "season-m9",
   "開催中がない場合に開始日が最も新しいシーズンを選択できません"
 );
 const seasonsWithoutDates: SeasonDefinition[] = appMeta.seasons.map(
@@ -223,7 +221,7 @@ const seasonsWithoutDates: SeasonDefinition[] = appMeta.seasons.map(
 );
 assert(
   selectLatestSeasonDefinition(seasonsWithoutDates, july18Jst)?.displayOrder ===
-    3,
+    appMeta.seasons.length - 1,
   "日付不足時にdisplayOrderが最大のシーズンを選択できません"
 );
 const equalFallbackSeasons = seasonsWithoutDates.map((season) => ({
@@ -237,3 +235,36 @@ assert(
 );
 
 console.log("[ok] 正式シーズン・最新判定・保存移行・記事整合性を検証しました");
+
+for (const [time, expected] of [
+  ["2026-12-02T10:59:59+09:00", "season-m8"],
+  ["2026-12-02T11:00:00+09:00", "season-m8"],
+  ["2026-12-02T14:59:59+09:00", "season-m8"],
+  ["2026-12-02T15:00:00+09:00", "season-m9"]
+]) {
+  assert(getLatestSeasonId(new Date(time)) === expected, `Default at ${time} should be ${expected}`);
+}
+assert(selectLatestSeasonDefinition(appMeta.seasons, new Date("2026-01-01")) === null, "A future season was selected");
+const oldTeam: TeamSlot[] = [
+  { id: "first", mode: "pokemon", pokemonSlug: "empoleon" },
+  { id: "second", mode: "pokemon", pokemonSlug: "landorus-therian" }
+];
+assert(JSON.stringify(parseStoredTeam(serializeTeam(oldTeam))) === JSON.stringify(oldTeam), "Historical team changed");
+assert(resolveStoredSeasonId("season-m4", new Date("2026-12-02T16:00:00+09:00")) === "season-m4", "Saved season changed");
+const md = getAvailablePokemonBySeason("season-m9");
+const mc = getAvailablePokemonBySeason("season-m8");
+assert(getRegulationForSeason("season-m5")?.id === "M-B", "M-5 mapping");
+for (const id of ["season-m6", "season-m7", "season-m8"]) {
+  assert(getRegulationForSeason(id)?.id === "M-C", `${id} mapping`);
+}
+assert(mc.length === 343 && mc.filter((x) => x.formKind === "mega").length === 81, "M-C roster/count");
+assert(mc.every((x) => md.some((y) => x.slug === y.slug)), "M-C roster must carry into M-D");
+for (const slug of ["dondozo", "heatran-mega", "latias-mega", "greninja-battle-bond", "tatsugiri-droopy", "tatsugiri-stretchy-mega"]) {
+  assert(md.some((x) => x.slug === slug && x.formSelection === "team"), `Missing selectable M-D form: ${slug}`);
+  assert(!mc.some((x) => x.slug === slug) && !m4Pokemon.some((x) => x.slug === slug), `New form leaked to historical rules: ${slug}`);
+}
+assert(!md.some((x) => ["greninja-ash", "mewtwo", "landorus-therian"].includes(x.slug)), "Ineligible form leaked");
+assert(getSeasonMeta("season-m9").isProvisional && !getSeasonMeta("season-m8").isProvisional, "Verification label");
+assert(getAdvisorMoveAccuracy("rockslide") === 0.95, "Rock Slide accuracy should match December 2 patch");
+assert(validateRegulationDefinitions(appMeta, regulations).length === 0, "Regulation metadata failed validation");
+console.log("[ok] M-5〜M-9、切替境界、保存チーム、使用可能フォーム、いわなだれ");

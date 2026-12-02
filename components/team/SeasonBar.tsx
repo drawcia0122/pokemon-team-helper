@@ -20,7 +20,7 @@ export function SeasonBar({
         <span>現在のルール</span>
         <strong id="season-heading">{meta.regulationLabel}</strong>
         <small className={styles.seasonCounts}>
-          <span>使用可能: {meta.allowedSpeciesCount}種</span>
+          <span>{meta.isProvisional ? "暫定データ" : "使用可能"}: {meta.allowedSpeciesCount}種</span>
           <span>選択可能フォーム: {meta.selectableFormCount}件</span>
         </small>
       </div>

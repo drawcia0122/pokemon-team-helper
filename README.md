@@ -130,14 +130,17 @@ npm run data:seed-season1
 - M-B: [data/regulations/regulation-m-b.json](/Users/drawcia0122/Codex/Pokémon/data/regulations/regulation-m-b.json)
 - シーズンとルールの対応: [data/appMeta.json](/Users/drawcia0122/Codex/Pokémon/data/appMeta.json)
 
-M-1とM-2はM-A、M-3とM-4はM-Bを参照します。ポケモン候補ランキングと使用不可警告は、選択中シーズンに対応するルールの `allowedPokemonSlugs` を基準にします。
+M-1〜M-2はM-A、M-3〜M-5はM-B、M-6〜M-8はM-C、M-9はM-Dを参照します。ポケモン候補ランキングと使用不可警告は、選択中シーズンに対応するルールの `allowedPokemonSlugs` を基準にします。
 
 ### 使用可能ポケモンデータの確認元と件数
 
-使用可能ポケモンは、Pokémon Champions公式の Eligible Pokémon 一覧を確認元としています。
+使用可能ポケモンは、Pokémon Champions公式の Eligible Pokémon 一覧を優先します。
 
 - M-A: [シーズンM-1公式案内](https://champions-news.pokemon-home.com/en/page/746.html) / [公式Eligible Pokémon一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs177501629259kmzbny/en/pokemon.html)
 - M-B: [シーズンM-4公式案内](https://champions-news.pokemon-home.com/en/page/795.html) / [公式Eligible Pokémon一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs178289804983hadfbv/en/pokemon.html)
+
+- M-C: [公式案内](https://champions-news.pokemon-home.com/en/page/816.html) / [公式Eligible Pokémon一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs178713870219xeaaio/en/pokemon.html)。明示262フォームと、既存方式で認められるメガ81フォーム。
+- M-D: [公式のルール告知](https://champions-news.pokemon-home.com/ja/page/878.html)・[追加数の発表](https://www.pokemon.com/us/news/regulation-set-m-d-is-coming-to-pokemon-champions)と、[Serebii](https://www.serebii.net/pokemonchampions/rankedbattle/regulationm-d.shtml)・[ポケモン王国攻略館](https://pente.koro-pokemon.com/pokemonchampions/rank-battle-0009.shtml)の公開リストを突合した暫定データ。シーズンの開始はメンテナンス明けの15時とし、終了日は情報源間で異なるため公式確認まで未設定です。使用率データは別管理で、M-Bの統計をM-Dとして表示しません。
 
 公式一覧の名称を [data/pokemon.json](/Users/drawcia0122/Codex/Pokémon/data/pokemon.json) の slug へ対応付け、重複を除いた結果がM-Aの213件、M-Bの235件です。M-Bの公式対象にはM-Aより22件多いフォルム別エントリーが含まれます。これらはリージョンフォームや性別・姿違いなどを個別slugとして数えたアプリ内の使用可能エントリー数であり、全国図鑑上のポケモンの種類数ではありません。
 
@@ -147,7 +150,7 @@ M-1とM-2はM-A、M-3とM-4はM-Bを参照します。ポケモン候補ラン�
 
 同じルールを使うシーズンは、[data/appMeta.json](/Users/drawcia0122/Codex/Pokémon/data/appMeta.json) の `seasons` へ定義を追加します。新しいルールを使う場合だけ `data/regulations` へルール定義を追加し、[lib/regulations.ts](/Users/drawcia0122/Codex/Pokémon/lib/regulations.ts) へ登録します。
 
-初期シーズンは、開催中、開始日が新しい、`displayOrder` が大きい、定義配列の先頭、の順で決定します。保存済みの有効なシーズンは初期値より優先して復元します。
+初期シーズンは、開催中、開始済みで開始日が最も新しいもの、日付なし定義の `displayOrder` の順で決定します。未開始のルールは初期選択にしません。保存済みの有効なシーズンは初期値より優先して復元します。
 
 ## アプリの使い方
 

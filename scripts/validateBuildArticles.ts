@@ -63,7 +63,9 @@ async function main() {
     pokemon,
     appMeta,
     regulationA,
-    regulationB
+    regulationB,
+    regulationC,
+    regulationD
   ] = await Promise.all([
     readJson<JsonRecord[]>("data/buildArticles.manual.json"),
     readJson<GeneratedBuildArticle[]>("data/buildArticles.generated.json"),
@@ -71,14 +73,16 @@ async function main() {
     readJson<PokemonEntry[]>("data/pokemon.json"),
     readJson<AppMeta>("data/appMeta.json"),
     readJson<RegulationDefinition>("data/regulations/regulation-m-a.json"),
-    readJson<RegulationDefinition>("data/regulations/regulation-m-b.json")
+    readJson<RegulationDefinition>("data/regulations/regulation-m-b.json"),
+    readJson<RegulationDefinition>("data/regulations/regulation-m-c.json"),
+    readJson<RegulationDefinition>("data/regulations/regulation-m-d.json")
   ]);
 
   const errors: string[] = [];
   const ids = new Set<string>();
   const pokemonSlugs = new Set(pokemon.map((entry) => entry.slug));
   const seasonIds = new Set(appMeta.seasonIds);
-  const regulations = [regulationA, regulationB];
+  const regulations = [regulationA, regulationB, regulationC, regulationD];
   const regulationReferences = [
     ...manualArticles,
     ...generatedArticles.map((article) => {

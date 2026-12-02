@@ -2,6 +2,8 @@ import appMetaData from "@/data/appMeta.json";
 import pokemonData from "@/data/pokemon.json";
 import regulationAData from "@/data/regulations/regulation-m-a.json";
 import regulationBData from "@/data/regulations/regulation-m-b.json";
+import regulationCData from "@/data/regulations/regulation-m-c.json";
+import regulationDData from "@/data/regulations/regulation-m-d.json";
 import type {
   AppMeta,
   PokemonEntry,
@@ -13,7 +15,9 @@ const appMeta = appMetaData as AppMeta;
 const allPokemon = pokemonData as PokemonEntry[];
 const regulationDefinitions = [
   regulationAData as RegulationDefinition,
-  regulationBData as RegulationDefinition
+  regulationBData as RegulationDefinition,
+  regulationCData as RegulationDefinition,
+  regulationDData as RegulationDefinition
 ];
 const regulationDefinitionMap = new Map<string, RegulationDefinition>(
   regulationDefinitions.map((definition) => [definition.id, definition])
@@ -75,16 +79,20 @@ export function selectLatestSeasonDefinition(
   }
 
   const seasonsWithStartDate = seasons
-    .filter((season) => toTimestamp(season.startAt) !== null)
+    .filter((season) => {
+      const startAt = toTimestamp(season.startAt);
+      return startAt !== null && startAt <= nowTimestamp;
+    })
     .sort(compareByNewest);
   if (seasonsWithStartDate[0]) {
     return seasonsWithStartDate[0];
   }
 
-  const orderedSeasons = [...seasons].sort(
+  const undatedSeasons = seasons.filter((season) => toTimestamp(season.startAt) === null);
+  const orderedSeasons = undatedSeasons.sort(
     (a, b) => b.displayOrder - a.displayOrder
   );
-  return orderedSeasons[0] ?? seasons[0] ?? null;
+  return orderedSeasons[0] ?? null;
 }
 
 export function getAppMeta(): AppMeta {
@@ -102,7 +110,6 @@ export function getSeasonDefinition(id: string): SeasonDefinition | null {
 export function getLatestSeasonId(now = new Date()): string {
   return (
     selectLatestSeasonDefinition(appMeta.seasons, now)?.id ??
-    appMeta.seasons[0]?.id ??
     ""
   );
 }
@@ -192,6 +199,7 @@ export function getSeasonMeta(id: string): {
   startDate: string | null;
   endDate: string | null;
   notes: string[];
+  isProvisional: boolean;
   allowedSpeciesCount: number;
   selectableFormCount: number;
   explicitFormCount: number;
@@ -212,6 +220,7 @@ export function getSeasonMeta(id: string): {
     startDate: season?.startAt?.slice(0, 10) ?? null,
     endDate: season?.endAt?.slice(0, 10) ?? null,
     notes: regulation?.notes ?? [],
+    isProvisional: regulation?.verification === "provisional",
     allowedSpeciesCount: availability.speciesCount,
     selectableFormCount: availability.selectableFormCount,
     explicitFormCount: availability.explicitFormCount,

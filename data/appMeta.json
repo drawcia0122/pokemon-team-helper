@@ -1,12 +1,72 @@
 {
-  "seasonIds": ["season-m4", "season-m3", "season-m2", "season-m1"],
-  "regulationIds": ["M-A", "M-B"],
+  "seasonIds": [
+    "season-m9",
+    "season-m8",
+    "season-m7",
+    "season-m6",
+    "season-m5",
+    "season-m4",
+    "season-m3",
+    "season-m2",
+    "season-m1"
+  ],
+  "regulationIds": [
+    "M-A",
+    "M-B",
+    "M-C",
+    "M-D"
+  ],
   "legacySeasonIdMap": {
     "season1": "season-m1",
     "season2": "season-m2",
     "all": "season-m3"
   },
   "seasons": [
+    {
+      "id": "season-m9",
+      "label": "シーズンM-9",
+      "articleLabel": "M-9",
+      "regulationId": "M-D",
+      "startAt": "2026-12-02T15:00:00+09:00",
+      "endAt": null,
+      "displayOrder": 9
+    },
+    {
+      "id": "season-m8",
+      "label": "シーズンM-8",
+      "articleLabel": "M-8",
+      "regulationId": "M-C",
+      "startAt": "2026-11-04T11:00:00+09:00",
+      "endAt": "2026-12-02T10:59:59+09:00",
+      "displayOrder": 8
+    },
+    {
+      "id": "season-m7",
+      "label": "シーズンM-7",
+      "articleLabel": "M-7",
+      "regulationId": "M-C",
+      "startAt": "2026-10-07T11:00:00+09:00",
+      "endAt": "2026-11-04T10:59:59+09:00",
+      "displayOrder": 7
+    },
+    {
+      "id": "season-m6",
+      "label": "シーズンM-6",
+      "articleLabel": "M-6",
+      "regulationId": "M-C",
+      "startAt": "2026-09-09T11:00:00+09:00",
+      "endAt": "2026-10-07T10:59:59+09:00",
+      "displayOrder": 6
+    },
+    {
+      "id": "season-m5",
+      "label": "シーズンM-5",
+      "articleLabel": "M-5",
+      "regulationId": "M-B",
+      "startAt": "2026-08-05T11:00:00+09:00",
+      "endAt": "2026-09-09T10:59:59+09:00",
+      "displayOrder": 5
+    },
     {
       "id": "season-m4",
       "label": "シーズンM-4",

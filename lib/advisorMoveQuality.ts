@@ -154,7 +154,7 @@ const MOVE_ACCURACY: Record<string, number> = {
   iciclecrash: 0.9,
   megahorn: 0.85,
   playrough: 0.9,
-  rockslide: 0.9,
+  rockslide: 0.95,
   stoneedge: 0.8,
   thunder: 0.7,
   tripleaxel: 0.9,
