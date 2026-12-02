@@ -140,7 +140,7 @@ M-1〜M-2はM-A、M-3〜M-5はM-B、M-6〜M-8はM-C、M-9はM-Dを参照しま�
 - M-B: [シーズンM-4公式案内](https://champions-news.pokemon-home.com/en/page/795.html) / [公式Eligible Pokémon一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs178289804983hadfbv/en/pokemon.html)
 
 - M-C: [公式案内](https://champions-news.pokemon-home.com/en/page/816.html) / [公式Eligible Pokémon一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs178713870219xeaaio/en/pokemon.html)。明示262フォームと、既存方式で認められるメガ81フォーム。
-- M-D: [公式のルール告知](https://champions-news.pokemon-home.com/ja/page/878.html)・[追加数の発表](https://www.pokemon.com/us/news/regulation-set-m-d-is-coming-to-pokemon-champions)と、[Serebii](https://www.serebii.net/pokemonchampions/rankedbattle/regulationm-d.shtml)・[ポケモン王国攻略館](https://pente.koro-pokemon.com/pokemonchampions/rank-battle-0009.shtml)の公開リストを突合した暫定データ。シーズンの開始はメンテナンス明けの15時とし、終了日は情報源間で異なるため公式確認まで未設定です。使用率データは別管理で、M-Bの統計をM-Dとして表示しません。
+- M-D: [公式参加一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs179440087330payxlf/ja/pokemon.html)と[ルール告知](https://champions-news.pokemon-home.com/ja/page/878.html)に準拠。[公式シーズン告知](https://champions-news.pokemon-home.com/ja/page/884.html)に合わせて、M-9の終了は2027年1月6日10:59 JST。使用率データは別管理で、M-Bの統計をM-Dとして表示しません。
 
 公式一覧の名称を [data/pokemon.json](/Users/drawcia0122/Codex/Pokémon/data/pokemon.json) の slug へ対応付け、重複を除いた結果がM-Aの213件、M-Bの235件です。M-Bの公式対象にはM-Aより22件多いフォルム別エントリーが含まれます。これらはリージョンフォームや性別・姿違いなどを個別slugとして数えたアプリ内の使用可能エントリー数であり、全国図鑑上のポケモンの種類数ではありません。
 

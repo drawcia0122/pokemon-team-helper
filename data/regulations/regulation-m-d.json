@@ -297,17 +297,14 @@
     "tatsugiri-droopy-mega",
     "tatsugiri-stretchy",
     "tatsugiri-stretchy-mega",
-    "greninja-battle-bond",
-    "squawkabilly-blue-plumage",
-    "squawkabilly-white-plumage"
+    "greninja-battle-bond"
   ],
   "bannedPokemonSlugs": [],
   "notes": [
-    "M-Cの公式一覧に、M-Dの公式発表と公開攻略情報で照合できた追加分を反映。",
-    "M-Dの公式全一覧は未照合。使用可否の最終確認はゲーム内「詳しいルール」で。シーズンM-9の終了日は公式確認待ち。"
+    "公式の「参加できるポケモン」一覧と、レギュレーション告知の追加メガシンカを反映。",
+    "使用率は別集計です。詳細はゲーム内「詳しいルール」でも確認できます。"
   ],
   "isAvailable": true,
   "displayOrder": 4,
-  "sourceUrl": "https://champions-news.pokemon-home.com/ja/page/878.html",
-  "verification": "provisional"
+  "sourceUrl": "https://web-view.app.pokemonchampions.jp/battle/pages/events/rs179440087330payxlf/ja/pokemon.html"
 }

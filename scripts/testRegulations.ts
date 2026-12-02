@@ -264,7 +264,15 @@ for (const slug of ["dondozo", "heatran-mega", "latias-mega", "greninja-battle-b
   assert(!mc.some((x) => x.slug === slug) && !m4Pokemon.some((x) => x.slug === slug), `New form leaked to historical rules: ${slug}`);
 }
 assert(!md.some((x) => ["greninja-ash", "mewtwo", "landorus-therian"].includes(x.slug)), "Ineligible form leaked");
-assert(getSeasonMeta("season-m9").isProvisional && !getSeasonMeta("season-m8").isProvisional, "Verification label");
+assert(md.filter((x) => x.formKind !== "mega").length === 288, "Official M-D entries including forms");
+assert(md.filter((x) => x.formKind === "mega").length === 87, "M-D Mega entries including forms");
+assert(
+  md.filter((x) => x.speciesId === 931).map((x) => x.slug).sort().join(",") ===
+    "squawkabilly-green-plumage,squawkabilly-yellow-plumage",
+  "Official M-D Squawkabilly forms"
+);
+assert(!getSeasonMeta("season-m9").isProvisional && !getSeasonMeta("season-m8").isProvisional, "Verification label");
+assert(appMeta.seasons.find((season) => season.id === "season-m9")?.endAt === "2027-01-06T10:59:59+09:00", "Official M-9 end");
 assert(getAdvisorMoveAccuracy("rockslide") === 0.95, "Rock Slide accuracy should match December 2 patch");
 assert(validateRegulationDefinitions(appMeta, regulations).length === 0, "Regulation metadata failed validation");
 console.log("[ok] M-5〜M-9、切替境界、保存チーム、使用可能フォーム、いわなだれ");
