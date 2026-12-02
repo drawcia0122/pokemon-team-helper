@@ -1,5 +1,5 @@
 import { deepStrictEqual, equal, ok } from "node:assert/strict";
-import { calculateChampionsDamage, CHAMPIONS_MOVES, DAMAGE_ITEMS, M_D_ITEMS, type DamageOptions } from "../lib/championsDamage";
+import { calculateChampionsDamage, CHAMPIONS_MOVES, DAMAGE_ITEMS, M_D_ITEMS, resolveDamageAbility, type DamageOptions } from "../lib/championsDamage";
 import { getPokemonBySlug } from "../lib/typeChart";
 
 const hit = (a: string,b: string,m: string,o: DamageOptions = {}) => {
@@ -40,4 +40,11 @@ ok(eq({attackItem:"いのちのたま"}).max>eq().max);
 equal(M_D_ITEMS.items.length,178);
 equal(new Set(M_D_ITEMS.items).size,178);
 ok(DAMAGE_ITEMS.every(item=>M_D_ITEMS.items.includes(item)));
+equal(resolveDamageAbility("rotom-wash"),"levitate");
+equal(resolveDamageAbility("heatran"),"");
+equal(resolveDamageAbility("heatran","flashfire"),"flashfire");
+equal(resolveDamageAbility("heatran","levitate"),"");
+equal(resolveDamageAbility("rotom-wash",""),"");
+deepStrictEqual(triple(hit("garchomp","rotom-wash","じしん",{ability:resolveDamageAbility("rotom-wash")})),[0,0,0]);
+deepStrictEqual(triple(hit("garchomp","rotom-wash","じしん",{ability:resolveDamageAbility("rotom-wash","")})),[134,158,16]);
 console.log("[ok] M-D damage rolls, KO thresholds, item conditions and official item catalog");

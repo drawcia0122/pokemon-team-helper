@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   ATTACK_ITEMS, calculateChampionsDamage, CHAMPIONS_MOVES, DEFENSE_ITEMS,
-  M_D_ITEMS, NO_EFFECT_ITEMS, type DamageOptions, type NatureMod
+  M_D_ITEMS, NO_EFFECT_ITEMS, getDamageAbilityOption, resolveDamageAbility, type DamageOptions, type DefensiveAbility, type NatureMod
 } from "@/lib/championsDamage";
 import { getAllTypes } from "@/lib/typeChart";
 import type { PokemonEntry, TeamSlot, TypeName } from "@/types/pokemon";
@@ -28,6 +28,19 @@ function ItemSelect({name,value,options,disabled,onChange}: {
   </label>;
 }
 
+function AbilitySelect({ name, slug, value, onChange }: {
+  name: string; slug: string; value?: DefensiveAbility | ""; onChange: (value: DefensiveAbility | "") => void;
+}) {
+  const option = getDamageAbilityOption(slug);
+  if (!option) return null;
+  return <label>{name}
+    <select aria-label={name} value={resolveDamageAbility(slug,value)} onChange={e=>onChange(e.target.value as DefensiveAbility | "")}>
+      <option value="">考慮しない</option>
+      <option value={option.id}>{option.label}{option.automatic ? "（初期値）" : ""}</option>
+    </select>
+  </label>;
+}
+
 export function DamagePanel({pokemon, team}: {pokemon: PokemonEntry[]; team: TeamSlot[]}) {
   const [open,setOpen]=useState(false);
   const [attackerSlug,setAttacker]=useState("");
@@ -35,6 +48,7 @@ export function DamagePanel({pokemon, team}: {pokemon: PokemonEntry[]; team: Tea
   const [moveIndex,setMove]=useState(0);
   const [custom,setCustom]=useState({power:80,type:"normal" as TypeName,kind:"physical" as "physical"|"special"});
   const [o,setOptions]=useState<DamageOptions>({});
+  const [abilities,setAbilities]=useState<Record<string,DefensiveAbility | "">>({});
   const [teamItems,setTeamItems]=useState<Record<string,string>>({});
   const set = <K extends keyof DamageOptions,>(k:K,v:DamageOptions[K]) => setOptions(prev=>({...prev,[k]:v}));
   const choices=useMemo(()=>open ? pokemon.filter(p=>p.formSelection==="team" && p.baseStats).sort(compare) : [],[open,pokemon]);
@@ -46,9 +60,10 @@ export function DamagePanel({pokemon, team}: {pokemon: PokemonEntry[]; team: Tea
   const move=CHAMPIONS_MOVES[moveIndex] ?? {...custom,name:"手入力の技",spread:true as const};
   const attacker=map.get(attackerSlug) ?? map.get("garchomp") ?? choices[0];
   const defender=map.get(defenderSlug) ?? members[0]?.p ?? map.get("heatran") ?? choices[1];
-  const result=attacker&&defender ? calculateChampionsDamage(attacker,defender,move,o) : null;
+  const duelOptions={...o, ability: defender ? resolveDamageAbility(defender.slug,abilities[defender.slug]) : undefined};
+  const result=attacker&&defender ? calculateChampionsDamage(attacker,defender,move,duelOptions) : null;
   const baseline=attacker&&defender&&(o.attackItem||o.defenseItem)
-    ? calculateChampionsDamage(attacker,defender,move,{...o,attackItem:"",defenseItem:""}) : null;
+    ? calculateChampionsDamage(attacker,defender,move,{...duelOptions,attackItem:"",defenseItem:""}) : null;
   const group = (name: string, selected: PokemonEntry | undefined, onChange:(s:string)=>void) => <label>{name}
     <select value={selected?.slug ?? ""} onChange={e=>onChange(e.target.value)}>
       {members.length>0 && <optgroup label="登録中のパーティ">
@@ -63,6 +78,7 @@ export function DamagePanel({pokemon, team}: {pokemon: PokemonEntry[]; team: Tea
     <button className={styles.toggle} type="button" aria-expanded={open} aria-controls="damage-body" onClick={()=>setOpen(!open)}>{open?"計算を閉じる":"ダメージ計算を開く"}</button>
     <div id="damage-body" hidden={!open}>
     {open && <>
+      <p>ロトムなど一部のポケモンは特性が初期値に入ります。対応する特性は「能力ポイント・性格・場の条件」またはパーティ比較欄で切り替えられます。</p>
       <div className={styles.grid}>
         {group("攻撃するポケモン",attacker,setAttacker)}
         {group("受けるポケモン",defender,setDefender)}
@@ -90,9 +106,7 @@ export function DamagePanel({pokemon, team}: {pokemon: PokemonEntry[]; team: Tea
           {([["attackNature","攻撃／特攻の性格補正"],["defenseNature","防御／特防の性格補正"]] as const).map(([key,label])=>
           <label key={key}>{label}<select value={o[key]??0} onChange={e=>set(key,Number(e.target.value) as NatureMod)}><option value={0}>補正なし</option><option value={1}>上昇</option><option value={-1}>下降</option></select></label>)}
           <label>天気<select value={o.weather??""} onChange={e=>set("weather",e.target.value as DamageOptions["weather"])}><option value="">なし</option><option value="sun">晴れ</option><option value="rain">雨</option></select></label>
-          <label>防御側の特性<select value={o.ability??""} onChange={e=>set("ability",e.target.value as DamageOptions["ability"])}>
-            <option value="">考慮しない</option><option value="levitate">ふゆう</option><option value="flashfire">もらいび</option><option value="waterabsorb">ちょすい</option><option value="voltabsorb">ちくでん</option><option value="multiscale">マルチスケイル</option><option value="filter">フィルター／ハードロック</option>
-          </select></label>
+          {defender && <AbilitySelect name="防御側の特性" slug={defender.slug} value={abilities[defender.slug]} onChange={v=>setAbilities(prev=>({...prev,[defender.slug]:v}))}/>}
         </div>
         <div className={styles.checks}>
           {([["burn","攻撃側がやけど"],["critical","急所"],["spread","ダブルで複数に当たる"]] as const).map(([key,label])=>
@@ -106,18 +120,19 @@ export function DamagePanel({pokemon, team}: {pokemon: PokemonEntry[]; team: Tea
       </div>}
       {attacker && members.length>0 && <details className={styles.details}>
         <summary>登録パーティ全員の被ダメージを比較</summary>
-        <p>同じ攻撃をHP満タンで受けた場合。各メンバーはSP 0・性格補正なし・能力ランク0・特性なしで比較します。</p>
+        <p>同じ攻撃をHP満タンで受けた場合。各メンバーはSP 0・性格補正なし・能力ランク0で比較します。対応する特性だけが反映されます。</p>
         <ul className={styles.team}>
           {members.map(({p,id}) => {
-            const r=calculateChampionsDamage(attacker,p,move,{...o,hpSP:0,defenseSP:0,defenseStage:0,defenseNature:0,ability:"",defenseItem:teamItems[id]});
+            const r=calculateChampionsDamage(attacker,p,move,{...o,hpSP:0,defenseSP:0,defenseStage:0,defenseNature:0,ability:resolveDamageAbility(p.slug,abilities[p.slug]),defenseItem:teamItems[id]});
             return <li key={id}>
               <div><strong>{p.nameJa}</strong>{r&&<small>{range(r)} ／ {ko(r)}</small>}</div>
               <ItemSelect name={`${p.nameJa}の持ち物`} value={teamItems[id]??""} options={DEFENSE_ITEMS} disabled={p.formKind==="mega"} onChange={v=>setTeamItems(prev=>({...prev,[id]:v}))}/>
+              <AbilitySelect name={`${p.nameJa}の特性`} slug={p.slug} value={abilities[p.slug]} onChange={v=>setAbilities(prev=>({...prev,[p.slug]:v}))}/>
             </li>;
           })}
         </ul>
       </details>}
-      <p className={styles.notes}>M-D・Lv.50・HP満タンで、技が当たったときの初撃を16通りで試算。覚える技と特性の組み合わせ、連続技、ターン終了時の効果、一覧にない特性・場の条件は判定しません。メガは変身後の姿を選択。ここでの持ち物は試算用で、保存済み編成や補完候補の順位は変えません。</p>
+      <p className={styles.notes}>M-D・Lv.50・HP満タンで、技が当たったときの初撃を16通りで試算。覚える技、特性を無効化する効果、連続技、ターン終了時の効果、一覧にない特性・場の条件は判定しません。メガは変身後の姿を選択。ここでの持ち物は試算用で、保存済み編成や補完候補の順位は変えません。</p>
       <details className={styles.details}>
         <summary>M-Dの使用可能な持ち物（公式一覧：{M_D_ITEMS.items.length}件）</summary>
         <p><a href={M_D_ITEMS.source}>ポケモン公式の一覧</a>。計算に対応する持ち物は上の選択欄に表示しています。</p>

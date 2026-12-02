@@ -76,13 +76,46 @@ export const M_D_ITEMS = officialItems;
 export const NO_EFFECT_ITEMS = ["こだわりスカーフ","どくどくだま","かえんだま","じゃくてんほけん","ものまねハーブ","ビビリだま","たべのこし","オボンのみ","ゴツゴツメット"];
 export const DAMAGE_ITEMS = [...new Set([...ATTACK_ITEMS,...DEFENSE_ITEMS,...NO_EFFECT_ITEMS])];
 export type NatureMod = -1 | 0 | 1;
+export const DEFENSIVE_ABILITY_LABELS = {
+  levitate: "ふゆう",
+  flashfire: "もらいび",
+  waterabsorb: "ちょすい",
+  voltabsorb: "ちくでん",
+  multiscale: "マルチスケイル",
+  filter: "フィルター／ハードロック"
+} as const;
+export type DefensiveAbility = keyof typeof DEFENSIVE_ABILITY_LABELS;
+
+// Only known choices are exposed for each form. Do not infer abilities from usage shares.
+const AUTO_LEVITATE = new Set(["rotom", "rotom-heat", "rotom-wash", "rotom-frost", "rotom-fan", "rotom-mow", "latias", "latios"]);
+const SUPPORTED_OPTIONAL: Partial<Record<string, DefensiveAbility>> = {
+  heatran: "flashfire",
+  vaporeon: "waterabsorb",
+  jolteon: "voltabsorb",
+  dragonite: "multiscale",
+  "aggron-mega": "filter",
+  rhyperior: "filter"
+};
+export function getDamageAbilityOption(slug: string): { id: DefensiveAbility; label: string; automatic: boolean } | null {
+  const automatic = AUTO_LEVITATE.has(slug);
+  const id = automatic ? "levitate" : SUPPORTED_OPTIONAL[slug];
+  if (!id) return null;
+  const label = slug === "aggron-mega" ? "フィルター" :
+    slug === "rhyperior" ? "ハードロック" : DEFENSIVE_ABILITY_LABELS[id];
+  return { id, label, automatic };
+}
+export function resolveDamageAbility(slug: string, selected?: DefensiveAbility | ""): DefensiveAbility | "" {
+  const option = getDamageAbilityOption(slug);
+  if (selected === undefined) return option?.automatic ? option.id : "";
+  return option?.id === selected ? selected : "";
+}
 export type DamageOptions = {
   attackItem?: string; defenseItem?: string;
   attackSP?: number; defenseSP?: number; hpSP?: number;
   attackNature?: NatureMod; defenseNature?: NatureMod;
   attackStage?: number; defenseStage?: number;
   spread?: boolean; burn?: boolean; critical?: boolean;
-  ability?: "" | "levitate" | "flashfire" | "waterabsorb" | "voltabsorb" | "multiscale" | "filter";
+  ability?: "" | DefensiveAbility;
   weather?: "" | "sun" | "rain";
 };
 const bounded = (n: number | undefined, lo: number, hi: number) =>
@@ -126,7 +159,7 @@ export function calculateChampionsDamage(attacker: PokemonEntry, defender: Pokem
       (o.ability === "flashfire" && move.type === "fire") ||
       (o.ability === "waterabsorb" && move.type === "water") ||
       (o.ability === "voltabsorb" && move.type === "electric")) {
-    effectiveness = 0; effects.push("特性で無効");
+    effectiveness = 0; effects.push(DEFENSIVE_ABILITY_LABELS[o.ability]);
   }
   let base = Math.floor(22 * power * Math.max(1, attack) / Math.max(1, defense) / 50) + 2;
   if (move.spread && o.spread) base = fixed(base, 3072);
