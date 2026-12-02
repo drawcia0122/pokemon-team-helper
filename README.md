@@ -399,3 +399,11 @@ Pokemon HOMEは公開APIと再利用許可を確認できないため、policy�
 - 特性やふゆう、もらいびのような無効化を考慮する
 - 技範囲や役割を加味して、受けだけでなく攻撃補完も評価する
 - Champions の実レギュレーション詳細や使用率データを反映する
+
+### M-D のダメージ計算
+
+編成画面の「ダメージ計算」で、Lv.50・満タンの相手への初撃を16乱数で比較できます。持ち物有無、SP、性格、能力ランク、一部の天気・特性のほか、登録メンバーごとの被ダメージ比較に対応します。登録済みのパーティや既存のおすすめ順位は変更しません。
+
+- [M-Dの公式持ち物一覧](https://web-view.app.pokemonchampions.jp/battle/pages/events/rs179440087330payxlf/ja/item.html)を同梱。このうち初撃に対応するものを計算に使用します。
+- [SmogonのChampions実装](https://github.com/smogon/damage-calc/blob/master/calc/src/mechanics/champions.ts)を参考に、対応する補正を適用する限定的な試算です。技の習得可否、連続技、持ち物の重複、状態の継続やターン終了時は扱いません。
+- `npm run test:damage` で乱数範囲と持ち物の発動条件を検証します。

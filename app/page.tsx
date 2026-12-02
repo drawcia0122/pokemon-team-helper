@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArticleImportPanel } from "@/components/ArticleImportPanel";
 import { SiteNavigation } from "@/components/navigation/SiteNavigation";
 import { AnalysisSummary, OffensiveCoveragePanel } from "@/components/team/AnalysisPanels";
+import { DamagePanel } from "@/components/team/DamagePanel";
 import { PokemonStatsPanel } from "@/components/team/PokemonStatsPanel";
 import { SeasonBar } from "@/components/team/SeasonBar";
 import { TeamDetails } from "@/components/team/TeamDetails";
@@ -485,6 +486,7 @@ export default function HomePage() {
         />
 
         <PokemonStatsPanel team={team} />
+        {seasonMeta.regulationId === "M-D" && <DamagePanel pokemon={availablePokemon} team={team} />}
 
         <AnalysisSummary
           summary={summary}
