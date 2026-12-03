@@ -1,3 +1,6 @@
+import { applyAdvisorCandidateAction } from "@/lib/advisorCandidateActions";
+import { getAdvisorTypeFallback } from "@/lib/advisorTypeFallback";
+import { getRegulationCandidatesForSeason } from "@/lib/regulationCandidateCache";
 import { performance } from "node:perf_hooks";
 import { readFileSync } from "node:fs";
 import {
@@ -563,3 +566,35 @@ console.log(
 console.log(
   `[ok] 段階型Advisor Golden fixture: A=${displayedSlugs(caseA.progressive).join(",")}, B=${displayedSlugs(caseB.progressive).join(",")}, C=${displayedSlugs(caseC.progressive).join(",")}, D=${displayedSlugs(caseD.progressive).join(",")}, E=${caseE.base.simulation.plans.map((plan) => `${plan.candidate.pokemon.slug}<-${plan.action.removedSlotId}`).join(",")}`
 );
+
+// A newly opened regulation must have usable previews before the first
+// usage snapshot, without borrowing old-season stats or candidate slugs.
+const mdPokemon = getRegulationCandidatesForSeason("season-m9");
+const fallbackRosters = [
+  ["scizor"],
+  ["scizor", "garchomp", "rotom-wash", "emboar", "mamoswine"],
+  ["scizor", "garchomp", "rotom-wash", "emboar", "mamoswine", "dragonite"]
+];
+for (const roster of fallbackRosters) {
+  const team: TeamSlot[] = roster.map((pokemonSlug, i) => ({
+    id: `slot-${i + 1}`, mode: "pokemon", pokemonSlug
+  }));
+  const before = serializeTeam(team);
+  const candidates = getAdvisorTypeFallback(team, mdPokemon);
+  assert(candidates.length > 0 && candidates.length <= 6, `M-9 補完候補なし: ${roster.length}体`);
+  assert(serializeTeam(team) === before, "候補表示だけで編成が変わりました");
+  assert(new Set(candidates.map(({ pokemon }) => pokemon.speciesId)).size === candidates.length, "補完候補に別フォームの重複");
+  const used = new Set(roster.map((slug) => getPokemonBySlug(slug)?.speciesId));
+  for (const { pokemon, action, improvements } of candidates) {
+    assert(mdPokemon.some((entry) => entry.slug === pokemon.slug) && !used.has(pokemon.speciesId), "M-9対象外または同種が候補に入りました");
+    assert(improvements.length, "タイプ相性の改善点がありません");
+    assert(action.kind === (roster.length === 6 ? "replace" : "add"), "空き枠/入れ替えの区別に失敗");
+    const result = applyAdvisorCandidateAction({ team, sourceTeam: team, candidate: pokemon, action, availablePokemon: mdPokemon });
+    assert(result.actionability.allowed && result.team.some((slot) => slot.mode === "pokemon" && slot.pokemonSlug === pokemon.slug), "候補を適用できません");
+    assert(result.team.length === Math.min(6, roster.length + 1), "適用後のチームサイズが不正");
+  }
+}
+assert(getAdvisorTypeFallback([], mdPokemon).length === 0, "編成が空でも補完候補が出ています");
+assert(getAdvisorTypeFallback([{ id: "slot-1", mode: "pokemon", pokemonSlug: "scizor" }], mdPokemon)
+  .every((entry) => entry.improvements.includes("fire")), "ハッサムのほのお弱点を補っていません");
+console.log("[progressive] M-9 type fallback: first partner, last slot, six-member swaps and actionability OK");

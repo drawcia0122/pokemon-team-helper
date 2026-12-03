@@ -8,6 +8,7 @@ import { AdvisorPhaseHeader } from "@/components/team/AdvisorPhaseHeader";
 import { useDeferredGoalBuilder } from "@/components/team/useDeferredGoalBuilder";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode
@@ -19,6 +20,8 @@ import type {
   AdvisorThreatExploreMode
 } from "@/lib/advisorSwapSimulator";
 import { getAdvisorCategoryLabels } from "@/lib/advisorSwapSimulator";
+import { getAdvisorTypeFallback } from "@/lib/advisorTypeFallback";
+import type { AdvisorCandidateActionInput } from "@/lib/advisorCandidateActions";
 import { getAdvisorBuildPhase } from "@/lib/advisorBuildPhase";
 import { buildAdvisorExplanationPresentation } from "@/lib/advisorExplanation";
 import {
@@ -57,6 +60,8 @@ type TeamAdvisorSectionProps = {
   team: TeamSlot[];
   availablePokemon: PokemonEntry[];
   onApplyCandidate: (plan: AdvisorSwapPlan) => void;
+  hasUsageData: boolean;
+  onApplyTypeCandidate: (input: Pick<AdvisorCandidateActionInput, "sourceTeam" | "candidate" | "action">) => void;
   onUndoCandidate: () => void;
   canUndoCandidate: boolean;
   actionNotice: string;
@@ -72,6 +77,8 @@ export function TeamAdvisorSection({
   team,
   availablePokemon,
   onApplyCandidate,
+  hasUsageData,
+  onApplyTypeCandidate,
   onUndoCandidate,
   canUndoCandidate,
   actionNotice
@@ -141,7 +148,13 @@ export function TeamAdvisorSection({
             ) : (
               <AdvisorPriorities analysis={progressive} />
             )}
-            {!isComplete ? (
+            {!hasUsageData ? (
+              <AdvisorTypeCandidates
+                team={team}
+                availablePokemon={availablePokemon}
+                onApply={onApplyTypeCandidate}
+              />
+            ) : !isComplete ? (
               <ProgressiveAdvisorRecommendations
                 analysis={progressive}
                 simulation={simulation}
@@ -183,8 +196,60 @@ export function TeamAdvisorSection({
       </div>
 
       <p className={styles.advisorNote}>
-        タイプ相性・種族値・Pokemon Showdown環境統計を使った参考シミュレーションです。実採用攻撃技と特性による相性変化に加え、こだわりスカーフの採用率を考慮し、その他の持ち物とテラスタイプは考慮していません。
+        {hasUsageData
+          ? "タイプ相性・種族値・Pokemon Showdown環境統計を使った参考シミュレーションです。実採用攻撃技と特性による相性変化に加え、こだわりスカーフの採用率を考慮し、その他の持ち物とテラスタイプは考慮していません。"
+          : "使用率データがない場合は、防御タイプの相性から補完候補を表示します。"}
       </p>
+    </section>
+  );
+}
+
+function AdvisorTypeCandidates({
+  team,
+  availablePokemon,
+  onApply
+}: {
+  team: TeamSlot[];
+  availablePokemon: PokemonEntry[];
+  onApply: TeamAdvisorSectionProps["onApplyTypeCandidate"];
+}) {
+  const candidates = useMemo(() => getAdvisorTypeFallback(team, availablePokemon), [team, availablePokemon]);
+  return (
+    <section className={styles.advisorContentBlock} aria-labelledby="advisor-type-candidates-heading">
+      <AdvisorBlockHeading number={2} id="advisor-type-candidates-heading">
+        相性のいいポケモン候補
+      </AdvisorBlockHeading>
+      <p className={styles.advisorDetailsIntro}>
+        このルールの使用率データがないため、防御タイプで弱点を補える候補です。技・特性・持ち物・ダメージは含みません。
+      </p>
+      {candidates.length ? (
+        <ol className={styles.advisorCandidateGrid}>
+          {candidates.map(({ pokemon, action, improvements, tradeoffs }) => (
+            <li key={pokemon.speciesId}>
+              <article className={styles.advisorCandidateCard}>
+                <div className={styles.advisorCandidateIdentity}>
+                  <strong>{pokemon.nameJa}</strong>
+                  <small>{pokemon.types.map(getTypeLabel).join("・")}</small>
+                </div>
+                <div className={styles.advisorSwapSummary}>
+                  <div><span>補える弱点</span><strong>{improvements.map(getTypeLabel).join("・")}</strong></div>
+                  {tradeoffs.length ? <div><span>受けが手薄になるタイプ</span><strong>{tradeoffs.map(getTypeLabel).join("・")}</strong></div> : null}
+                </div>
+                <div className={styles.advisorAddAction}>
+                  <button
+                    className={styles.addCandidate}
+                    type="button"
+                    onClick={() => onApply({ sourceTeam: team, candidate: pokemon, action })}
+                    aria-label={action.kind === "add" ? `${pokemon.nameJa}を空き枠に追加` : `${action.removedLabel}を${pokemon.nameJa}に入れ替え`}
+                  >
+                    {action.kind === "add" ? "空き枠に追加" : `${action.removedLabel}と入れ替え`}
+                  </button>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
+      ) : <p className={styles.advisorEmpty} role="status">タイプ相性で弱点を補える候補は見つかりませんでした。</p>}
     </section>
   );
 }

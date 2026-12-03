@@ -18,7 +18,7 @@ import {
   type ArticleImportResult
 } from "@/lib/articleImport";
 import { getIntegratedAdvisorSwapSimulation } from "@/lib/recommendationIntegrationRuntime";
-import { applyAdvisorCandidateAction } from "@/lib/advisorCandidateActions";
+import { applyAdvisorCandidateAction, type AdvisorCandidateActionInput } from "@/lib/advisorCandidateActions";
 import type { AdvisorSwapPlan } from "@/lib/advisorSwapSimulator";
 import {
   getAdvisorNextPhaseAnnouncement,
@@ -289,13 +289,19 @@ export default function HomePage() {
   }
 
   function applyAdvisorCandidate(plan: AdvisorSwapPlan) {
-    const result = applyAdvisorCandidateAction({
-      team,
+    applyCandidate({
       sourceTeam: plan.beforeTeam,
       candidate: plan.candidate.pokemon,
-      action: plan.action,
-      availablePokemon
+      action: plan.action
     });
+  }
+
+  function applyCandidate({
+    sourceTeam,
+    candidate,
+    action
+  }: Pick<AdvisorCandidateActionInput, "sourceTeam" | "candidate" | "action">) {
+    const result = applyAdvisorCandidateAction({ team, sourceTeam, candidate, action, availablePokemon });
     if (!result.actionability.allowed) {
       setAdvisorActionNotice(
         result.actionability.reason ??
@@ -312,11 +318,11 @@ export default function HomePage() {
     setTeam(nextTeam);
     const nextCount = getAdvisorPokemonCount(nextTeam);
     const actionLabel =
-      plan.action.kind === "add"
-        ? `${plan.candidate.pokemon.nameJa}を空き枠に追加しました。`
-        : plan.action.kind === "form-change"
-          ? `${plan.action.removedLabel ?? "フォーム"}を${plan.candidate.pokemon.nameJa}へ変更しました。`
-          : `${plan.action.removedLabel ?? "現在のメンバー"}を${plan.candidate.pokemon.nameJa}へ入れ替えました。`;
+      action.kind === "add"
+        ? `${candidate.nameJa}を空き枠に追加しました。`
+        : action.kind === "form-change"
+          ? `${action.removedLabel}を${candidate.nameJa}へ変更しました。`
+          : `${action.removedLabel}を${candidate.nameJa}へ入れ替えました。`;
     setAdvisorActionNotice(
       `${actionLabel}おすすめ内容を「${getAdvisorNextPhaseAnnouncement(nextCount)}」へ更新しました。`
     );
@@ -507,6 +513,8 @@ export default function HomePage() {
           team={team}
           availablePokemon={availablePokemon}
           onApplyCandidate={applyAdvisorCandidate}
+          hasUsageData={Boolean(threatEnvironmentDataset?.pokemon.some(({ usageRate }) => usageRate > 0))}
+          onApplyTypeCandidate={applyCandidate}
           onUndoCandidate={undoAdvisorCandidate}
           canUndoCandidate={canUndoAdvisorAdd}
           actionNotice={advisorActionNotice}
