@@ -1,3 +1,4 @@
+import { parseChampionsRanking, rankingTypeWeights } from "@/lib/championsRanking";
 import { applyAdvisorCandidateAction } from "@/lib/advisorCandidateActions";
 import { getAdvisorTypeFallback } from "@/lib/advisorTypeFallback";
 import { getRegulationCandidatesForSeason } from "@/lib/regulationCandidateCache";
@@ -30,7 +31,7 @@ import {
 import { getPokemonBySlug } from "@/lib/typeChart";
 import { analyzeAdvisorTeam } from "@/scripts/lib/trickRoomAdvisorHarness";
 import type { TeamProfile } from "@/lib/teamProfile";
-import type { TeamSlot } from "@/types/pokemon";
+import type { TeamSlot, TypeName } from "@/types/pokemon";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -598,3 +599,32 @@ assert(getAdvisorTypeFallback([], mdPokemon).length === 0, "編成が空でも�
 assert(getAdvisorTypeFallback([{ id: "slot-1", mode: "pokemon", pokemonSlug: "scizor" }], mdPokemon)
   .every((entry) => entry.improvements.includes("fire")), "ハッサムのほのお弱点を補っていません");
 console.log("[progressive] M-9 type fallback: first partner, last slot, six-member swaps and actionability OK");
+
+const typeOnly: TeamSlot[] = [{ id: "slot-1", mode: "type", primaryType: "electric" }];
+const typeOnlyCandidate = getAdvisorTypeFallback(typeOnly, mdPokemon)[0];
+assert(typeOnlyCandidate?.improvements.includes("ground"), "タイプだけ入力した編成に候補がありません");
+assert(applyAdvisorCandidateAction({ team: typeOnly, sourceTeam: typeOnly, candidate: typeOnlyCandidate.pokemon,
+  action: typeOnlyCandidate.action, availablePokemon: mdPokemon }).actionability.allowed, "タイプだけの編成に適用できません");
+
+const balanced: TeamSlot[] = ["fire", "steel", "water", "ground", "flying", "fairy"].map((type, i) => ({
+  id: `slot-${i + 1}`, mode: "type", primaryType: type as TypeName
+}));
+const comparable: TeamSlot[] = [{ id: "slot-1", mode: "type", primaryType: "fire" }];
+const fire = mdPokemon.find((pokemon) => pokemon.slug === "flareon");
+assert(fire, "M-9の比較用ポケモンがありません");
+const alternative = getAdvisorTypeFallback(comparable, [fire])[0];
+assert(alternative && !alternative.improvesOverall && alternative.improvements.length === 0, "改善のない場合に比較案を明示しません");
+assert(getAdvisorTypeFallback(balanced, mdPokemon).every(({ action }) => action.kind === "replace"), "6枠ある場合は入れ替えです");
+
+const rankings = [{ position: 1, showdownId: "primarina" }, ...Array.from({ length: 19 }, (_, i) => ({
+  position: i + 2, showdownId: `unknown${i}`
+}))];
+const payload = { season: "M9", format: "Singles", generatedAt: "2026-12-03T01:21:39.638Z", total: 20, rankings };
+const ranking = parseChampionsRanking(payload, "M9", "Singles");
+assert(ranking, "採用順位データを読み込めません");
+const weights = rankingTypeWeights(ranking, mdPokemon);
+assert(weights.get("water") === 1.5 && weights.get("fairy") === 1.5, "上位タイプが重み付けされません");
+assert(parseChampionsRanking(payload, "M9", "Doubles") === null, "異なる対戦形式の順位を使用");
+assert(parseChampionsRanking(payload, "M8", "Singles") === null, "異なるシーズンの順位を使用");
+assert(parseChampionsRanking({ ...payload, total: 21 }, "M9", "Singles") === null, "欠損した順位を使用");
+console.log("[progressive] type-only teams, honest comparisons and season-specific rankings OK");

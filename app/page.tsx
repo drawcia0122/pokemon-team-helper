@@ -491,6 +491,12 @@ export default function HomePage() {
           allTypes={allTypes}
         />
 
+        {team.length > 0 ? (
+          <a className={styles.advisorJump} href={seasonId === "season-m9" ? "#advisor-type-candidates-heading" : "#team-advisor-heading"}>
+            相性のいいポケモン候補を見る ↓
+          </a>
+        ) : null}
+
         <PokemonStatsPanel team={team} />
         {seasonMeta.regulationId === "M-D" && <DamagePanel pokemon={availablePokemon} team={team} />}
 
@@ -513,6 +519,7 @@ export default function HomePage() {
           team={team}
           availablePokemon={availablePokemon}
           onApplyCandidate={applyAdvisorCandidate}
+          championsSeason={seasonId === "season-m9" ? "M9" : null}
           hasUsageData={Boolean(threatEnvironmentDataset?.pokemon.some(({ usageRate }) => usageRate > 0))}
           onApplyTypeCandidate={applyCandidate}
           onUndoCandidate={undoAdvisorCandidate}

@@ -31,11 +31,13 @@ export type AdvisorTypeFallbackCandidate = {
   action: AdvisorSwapAction;
   improvements: TypeName[];
   tradeoffs: TypeName[];
+  improvesOverall: boolean;
 };
 
 export function getAdvisorTypeFallback(
   team: TeamSlot[],
-  availablePokemon: PokemonEntry[]
+  availablePokemon: PokemonEntry[],
+  weights: ReadonlyMap<TypeName, number> = new Map()
 ): AdvisorTypeFallbackCandidate[] {
   const members = team.flatMap((slot) => {
     const member = resolveTeamSlot(slot);
@@ -44,11 +46,11 @@ export function getAdvisorTypeFallback(
   const pokemon = team.flatMap((slot) =>
     slot.mode === "pokemon" ? getPokemonBySlug(slot.pokemonSlug) ?? [] : []
   );
-  if (!pokemon.length) return [];
+  if (!members.length) return [];
   const before = pressure(members.map(({ chart }) => chart));
   const usedSpecies = new Set(pokemon.map((entry) => entry.speciesId));
   const megaCount = pokemon.filter((entry) => entry.formKind === "mega").length;
-  const removalOptions = members.length < 6 ? [null] : members;
+  const removalOptions = team.length < 6 ? [null] : members;
   const bySpecies = new Map<number, AdvisorTypeFallbackCandidate & { score: number }>();
   for (const entry of availablePokemon) {
     if (!isThreatPokemonCandidate(entry) || usedSpecies.has(entry.speciesId)) continue;
@@ -71,10 +73,12 @@ export function getAdvisorTypeFallback(
       // A weakness resisted by existing teammates is a reciprocal fit, not
       // a newly uncovered weakness. Count it only for additions.
       const reciprocal = removed ? 0 : before.filter((row, i) => chart[i] > 1 && row.resists > 0).length;
-      const score = deltas.reduce((total, { value }) => total + value, 0) + reciprocal;
-      if (score <= 0 || !improvements.length) continue;
+      const net = deltas.reduce((total, { value, type }) => total + value * (weights.get(type) ?? 1), 0);
+      const improvesOverall = net > 0 && improvements.length > 0;
+      const score = net + reciprocal;
       const previous = bySpecies.get(entry.speciesId);
-      if (previous && previous.score >= score) continue;
+      if (previous && (Number(previous.improvesOverall) > Number(improvesOverall) ||
+          (previous.improvesOverall === improvesOverall && previous.score >= score))) continue;
       bySpecies.set(entry.speciesId, {
         pokemon: entry,
         action: removed ? {
@@ -82,12 +86,13 @@ export function getAdvisorTypeFallback(
         } : { kind: "add", removedSlotId: null, removedLabel: null },
         improvements: improvements.map(({ type }) => type),
         tradeoffs: tradeoffs.map(({ type }) => type),
+        improvesOverall,
         score
       });
     }
   }
   const ranked = [...bySpecies.values()].sort((a, b) =>
-    b.score - a.score || a.tradeoffs.length - b.tradeoffs.length ||
+    Number(b.improvesOverall) - Number(a.improvesOverall) || b.score - a.score || a.tradeoffs.length - b.tradeoffs.length ||
     bulk(b.pokemon) - bulk(a.pokemon) || a.pokemon.id - b.pokemon.id
   );
   // A preview should compare different combinations rather than six
@@ -95,7 +100,9 @@ export function getAdvisorTypeFallback(
   const preview: AdvisorTypeFallbackCandidate[] = [];
   const selectedTypes = new Set<string>();
   let megaPreviews = 0;
+  const hasImprovement = ranked.some((candidate) => candidate.improvesOverall);
   for (const candidate of ranked) {
+    if (hasImprovement && !candidate.improvesOverall) break;
     const typing = [...candidate.pokemon.types].sort().join("/");
     const isMega = candidate.pokemon.formKind === "mega";
     if (selectedTypes.has(typing) || (isMega && megaPreviews >= 2)) continue;

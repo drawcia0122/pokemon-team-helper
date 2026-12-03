@@ -20,6 +20,7 @@ import type {
   AdvisorThreatExploreMode
 } from "@/lib/advisorSwapSimulator";
 import { getAdvisorCategoryLabels } from "@/lib/advisorSwapSimulator";
+import { CHAMPIONS_RANKING_SOURCE, parseChampionsRanking, rankingTypeWeights, type ChampionsFormat, type ChampionsRanking } from "@/lib/championsRanking";
 import { getAdvisorTypeFallback } from "@/lib/advisorTypeFallback";
 import type { AdvisorCandidateActionInput } from "@/lib/advisorCandidateActions";
 import { getAdvisorBuildPhase } from "@/lib/advisorBuildPhase";
@@ -61,6 +62,7 @@ type TeamAdvisorSectionProps = {
   availablePokemon: PokemonEntry[];
   onApplyCandidate: (plan: AdvisorSwapPlan) => void;
   hasUsageData: boolean;
+  championsSeason: string | null;
   onApplyTypeCandidate: (input: Pick<AdvisorCandidateActionInput, "sourceTeam" | "candidate" | "action">) => void;
   onUndoCandidate: () => void;
   canUndoCandidate: boolean;
@@ -78,12 +80,17 @@ export function TeamAdvisorSection({
   availablePokemon,
   onApplyCandidate,
   hasUsageData,
+  championsSeason,
   onApplyTypeCandidate,
   onUndoCandidate,
   canUndoCandidate,
   actionNotice
 }: TeamAdvisorSectionProps) {
   const isComplete = progressive.phase === "completeOptimization";
+  const hasStandardPlans = isComplete
+    ? simulation.plansByCategory.overall.length > 0
+    : getProgressiveAdvisorModePlans(progressive, "overall", "").length > 0;
+  const showTypeCandidates = team.length > 0 && (!hasUsageData || !hasStandardPlans);
   const hasProgressiveExploration =
     !isComplete &&
     canAnalyze &&
@@ -135,7 +142,7 @@ export function TeamAdvisorSection({
       ) : null}
 
       <div className={styles.advisorSectionStack}>
-        {progressive.phase === "empty" ? (
+        {team.length === 0 ? (
           <AdvisorEmptyStart />
         ) : (
           <>
@@ -148,11 +155,13 @@ export function TeamAdvisorSection({
             ) : (
               <AdvisorPriorities analysis={progressive} />
             )}
-            {!hasUsageData ? (
+            {showTypeCandidates ? (
               <AdvisorTypeCandidates
                 team={team}
                 availablePokemon={availablePokemon}
                 onApply={onApplyTypeCandidate}
+                championsSeason={championsSeason}
+                hasUsageData={hasUsageData}
               />
             ) : !isComplete ? (
               <ProgressiveAdvisorRecommendations
@@ -198,7 +207,7 @@ export function TeamAdvisorSection({
       <p className={styles.advisorNote}>
         {hasUsageData
           ? "タイプ相性・種族値・Pokemon Showdown環境統計を使った参考シミュレーションです。実採用攻撃技と特性による相性変化に加え、こだわりスカーフの採用率を考慮し、その他の持ち物とテラスタイプは考慮していません。"
-          : "使用率データがない場合は、防御タイプの相性から補完候補を表示します。"}
+          : "相性候補は防御タイプが基準です。採用順位を取得できたときは、上位の相手のタイプを重く見ます。"}
       </p>
     </section>
   );
@@ -207,21 +216,64 @@ export function TeamAdvisorSection({
 function AdvisorTypeCandidates({
   team,
   availablePokemon,
-  onApply
+  onApply,
+  championsSeason,
+  hasUsageData
 }: {
   team: TeamSlot[];
   availablePokemon: PokemonEntry[];
   onApply: TeamAdvisorSectionProps["onApplyTypeCandidate"];
+  championsSeason: string | null;
+  hasUsageData: boolean;
 }) {
-  const candidates = useMemo(() => getAdvisorTypeFallback(team, availablePokemon), [team, availablePokemon]);
+  const [format, setFormat] = useState<ChampionsFormat>("Singles");
+  const [live, setLive] = useState<{ key: string; data: ChampionsRanking | null } | null>(null);
+  const key = championsSeason ? `${championsSeason}:${format}` : null;
+  const ranking = live && live.key === key ? live.data : null;
+  useEffect(() => {
+    if (!championsSeason || !key) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 7000);
+    const query = new URLSearchParams({ season: championsSeason, format });
+    let active = true;
+    void fetch(`https://championsbattledata.com/api/rankings?${query}`, {
+      signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer"
+    }).then(async (response) => response.ok
+      ? parseChampionsRanking(await response.json(), championsSeason, format)
+      : null
+    ).catch(() => null).then((data) => {
+      if (active) setLive({ key, data });
+    }).finally(() => window.clearTimeout(timer));
+    return () => { active = false; controller.abort(); window.clearTimeout(timer); };
+  }, [championsSeason, format, key]);
+  const candidates = useMemo(() => getAdvisorTypeFallback(team, availablePokemon,
+    rankingTypeWeights(ranking, availablePokemon)), [team, availablePokemon, ranking]);
+  const comparisonOnly = candidates.length > 0 && !candidates[0].improvesOverall;
   return (
     <section className={styles.advisorContentBlock} aria-labelledby="advisor-type-candidates-heading">
       <AdvisorBlockHeading number={2} id="advisor-type-candidates-heading">
         相性のいいポケモン候補
       </AdvisorBlockHeading>
       <p className={styles.advisorDetailsIntro}>
-        このルールの使用率データがないため、防御タイプで弱点を補える候補です。技・特性・持ち物・ダメージは含みません。
+        {hasUsageData ? "通常のおすすめが見つからなかったため、" : ""}
+        防御タイプで弱点を補う候補です。技・特性・持ち物・ダメージは含みません。
       </p>
+      {championsSeason ? (
+        <div className={styles.advisorCategoryControls}>
+          <label><span>採用順位の集計</span>
+            <select value={format} onChange={(event) => setFormat(event.target.value as ChampionsFormat)}>
+              <option value="Singles">シングル</option>
+              <option value="Doubles">ダブル</option>
+            </select>
+          </label>
+          <p role="status">
+            {ranking ? <>上位の相手のタイプを重視。採用率％ではありません。 出典：<a href={CHAMPIONS_RANKING_SOURCE}>Pokémon Champions Battle Data</a>（{new Date(ranking.updatedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}）</>
+              : live?.key === key ? "採用順位を取得できないため、タイプ相性だけで表示中。"
+              : "採用順位を確認中。先にタイプ相性だけで表示しています。"}
+          </p>
+        </div>
+      ) : null}
+      {comparisonOnly ? <p className={styles.advisorDetailsIntro}>明確に改善する案はありません。以下は比較用で、今の編成を維持する選択もあります。</p> : null}
       {candidates.length ? (
         <ol className={styles.advisorCandidateGrid}>
           {candidates.map(({ pokemon, action, improvements, tradeoffs }) => (
@@ -232,7 +284,7 @@ function AdvisorTypeCandidates({
                   <small>{pokemon.types.map(getTypeLabel).join("・")}</small>
                 </div>
                 <div className={styles.advisorSwapSummary}>
-                  <div><span>補える弱点</span><strong>{improvements.map(getTypeLabel).join("・")}</strong></div>
+                  <div><span>補える弱点</span><strong>{improvements.map(getTypeLabel).join("・") || "なし"}</strong></div>
                   {tradeoffs.length ? <div><span>受けが手薄になるタイプ</span><strong>{tradeoffs.map(getTypeLabel).join("・")}</strong></div> : null}
                 </div>
                 <div className={styles.advisorAddAction}>
