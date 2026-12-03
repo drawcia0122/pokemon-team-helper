@@ -233,7 +233,7 @@ function AdvisorTypeCandidates({
   useEffect(() => {
     if (!championsSeason || !key) return;
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 7000);
+    const timer = window.setTimeout(() => controller.abort(), 25000);
     const query = new URLSearchParams({ season: championsSeason, format });
     let active = true;
     void fetch(`https://championsbattledata.com/api/rankings?${query}`, {
