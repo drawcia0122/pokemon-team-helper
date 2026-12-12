@@ -4547,7 +4547,7 @@
     "contentFingerprint": "97d24e34c2f2221b26441970a195abf7ef9ef3624cc777ff3c5bdf64d2ba3af0",
     "extractorVersion": "2.0.1",
     "status": "removed",
-    "consecutiveFetchFailures": 206,
+    "consecutiveFetchFailures": 207,
     "lastSuccessfulFetchAt": "2026-08-12T15:16:21.541Z"
   },
   {
@@ -7564,5 +7564,67 @@
     "status": "active",
     "consecutiveFetchFailures": 0,
     "lastSuccessfulFetchAt": "2026-11-18T01:19:43.465Z"
+  },
+  {
+    "id": "note-n899dc566e93b",
+    "source": "note",
+    "sourceArticleId": "n899dc566e93b",
+    "sourceUrl": "https://note.com/famous_walrus115/n/n899dc566e93b",
+    "canonicalUrl": "https://note.com/famous_walrus115/n/n899dc566e93b",
+    "title": "【ポケモンチャンピオンズ】新規が離脱する理由",
+    "authorName": "ファイアーエムブレム",
+    "publishedAt": "2026-12-11T10:10:59.000Z",
+    "battleFormat": "single",
+    "regulationId": "M-B",
+    "builderSeasonId": "season-m3",
+    "result": null,
+    "pokemonSlugs": [],
+    "tags": [
+      "ポケモン",
+      "対策",
+      "シングル",
+      "プレイヤー",
+      "構築",
+      "ライトユーザー",
+      "ダブルバトル",
+      "受けループ"
+    ],
+    "summary": "M-3のシングル構築記事です。採用ポケモンと構築の詳細は元記事で確認できます。",
+    "thumbnail": {
+      "url": "https://assets.st-note.com/production/uploads/images/348080206/rectangle_large_type_2_4c4f6148200e1bcf2cd665164b9d6604.png",
+      "source": "structured-data",
+      "alt": "【ポケモンチャンピオンズ】新規が離脱する理由のサムネイル",
+      "width": 1672,
+      "height": 875
+    },
+    "collectionCompleteness": "metadata-only",
+    "extractionConfidence": 0.9,
+    "missingFields": [
+      "pokemonSlugs"
+    ],
+    "teamExtractionMethod": null,
+    "teamExtractionIssue": "team-section-not-found",
+    "extractionEvidence": null,
+    "qualityScore": {
+      "targetGameConfidence": 1,
+      "formatConfidence": 0.9,
+      "seasonConfidence": 0.625,
+      "teamConfidence": 0,
+      "overallConfidence": 0.605
+    },
+    "pokemonNameResolutionStats": {
+      "exact": 0,
+      "alias": 0,
+      "decorated": 0,
+      "ambiguous": 0,
+      "unresolved": 0
+    },
+    "firstCollectedAt": "2026-12-12T03:46:20.240Z",
+    "lastCollectedAt": "2026-12-12T03:46:20.240Z",
+    "contentFingerprint": "f23623012acc7e9ea742021cd1edb1c6d04d0e645b5c20a120805c07a7c64614",
+    "extractorVersion": "2.0.1",
+    "status": "active",
+    "consecutiveFetchFailures": 0,
+    "lastSuccessfulFetchAt": "2026-12-12T03:46:20.240Z"
   }
 ]
