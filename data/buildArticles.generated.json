@@ -4547,7 +4547,7 @@
     "contentFingerprint": "97d24e34c2f2221b26441970a195abf7ef9ef3624cc777ff3c5bdf64d2ba3af0",
     "extractorVersion": "2.0.1",
     "status": "removed",
-    "consecutiveFetchFailures": 213,
+    "consecutiveFetchFailures": 214,
     "lastSuccessfulFetchAt": "2026-08-12T15:16:21.541Z"
   },
   {
@@ -7626,5 +7626,66 @@
     "status": "active",
     "consecutiveFetchFailures": 0,
     "lastSuccessfulFetchAt": "2026-12-12T03:46:20.240Z"
+  },
+  {
+    "id": "note-n2cc6072ec1c3",
+    "source": "note",
+    "sourceArticleId": "n2cc6072ec1c3",
+    "sourceUrl": "https://note.com/skarmory20220701/n/n2cc6072ec1c3",
+    "canonicalUrl": "https://note.com/skarmory20220701/n/n2cc6072ec1c3",
+    "title": "シーズンM-4 シングルR2015.675 最終9,086位　エンジョイする受けループ",
+    "authorName": "テツノバード",
+    "publishedAt": "2026-08-08T03:49:22.000Z",
+    "battleFormat": "single",
+    "regulationId": "M-B",
+    "builderSeasonId": "season-m4",
+    "result": "レート2000到達",
+    "pokemonSlugs": [],
+    "tags": [
+      "ポケモン",
+      "ランクマッチ",
+      "構築記事",
+      "ポケモンランクバトル",
+      "ポケモンチャンピオンズ",
+      "M-4",
+      "single"
+    ],
+    "summary": "M-4のシングル構築記事です。レート2000到達。採用ポケモンと構築の詳細は元記事で確認できます。",
+    "thumbnail": {
+      "url": "https://assets.st-note.com/production/uploads/images/300948912/rectangle_large_type_2_d34e9a2527d43c176f42ab51141e91fa.png",
+      "source": "structured-data",
+      "alt": "シーズンM-4 シングルR2015.675 最終9,086位　エンジョイする受けループのサムネイル",
+      "width": 5079,
+      "height": 2657
+    },
+    "collectionCompleteness": "metadata-only",
+    "extractionConfidence": 0.9,
+    "missingFields": [
+      "pokemonSlugs"
+    ],
+    "teamExtractionMethod": null,
+    "teamExtractionIssue": "team-section-not-found",
+    "extractionEvidence": null,
+    "qualityScore": {
+      "targetGameConfidence": 0.6,
+      "formatConfidence": 0.5,
+      "seasonConfidence": 0.75,
+      "teamConfidence": 0,
+      "overallConfidence": 0.43
+    },
+    "pokemonNameResolutionStats": {
+      "exact": 0,
+      "alias": 0,
+      "decorated": 0,
+      "ambiguous": 0,
+      "unresolved": 0
+    },
+    "firstCollectedAt": "2026-12-16T16:05:57.256Z",
+    "lastCollectedAt": "2026-12-16T16:05:57.256Z",
+    "contentFingerprint": "b76a1736cddea6a656cd5325ccb4b9c67752314ab7ff7402627e95b2a83291fe",
+    "extractorVersion": "2.0.1",
+    "status": "active",
+    "consecutiveFetchFailures": 0,
+    "lastSuccessfulFetchAt": "2026-12-16T16:05:57.256Z"
   }
 ]
