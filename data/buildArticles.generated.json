@@ -4547,7 +4547,7 @@
     "contentFingerprint": "97d24e34c2f2221b26441970a195abf7ef9ef3624cc777ff3c5bdf64d2ba3af0",
     "extractorVersion": "2.0.1",
     "status": "removed",
-    "consecutiveFetchFailures": 219,
+    "consecutiveFetchFailures": 220,
     "lastSuccessfulFetchAt": "2026-08-12T15:16:21.541Z"
   },
   {
@@ -6267,7 +6267,7 @@
     "sourceUrl": "https://note.com/takt_210/n/n3513160a5987",
     "canonicalUrl": "https://note.com/takt_210/n/n3513160a5987",
     "title": "【チャンピオンズ】ハイパー毒ケーキ【ダブル】",
-    "authorName": "takt_210",
+    "authorName": "Takt",
     "publishedAt": "2026-10-07T13:39:57.000Z",
     "battleFormat": "double",
     "regulationId": "M-A",
@@ -6311,12 +6311,12 @@
       "unresolved": 0
     },
     "firstCollectedAt": "2026-10-07T22:01:15.964Z",
-    "lastCollectedAt": "2026-10-07T22:01:15.964Z",
-    "contentFingerprint": "71cd5da769c7586aa93bdbb6dd8e17697213e29242c2a410064ffc9709cc8bf6",
+    "lastCollectedAt": "2026-12-18T00:47:07.827Z",
+    "contentFingerprint": "2a7a3eb14656e7018ccde8cb874ebe352c32258ed74476c4621cca6c4b29b622",
     "extractorVersion": "2.0.1",
     "status": "active",
     "consecutiveFetchFailures": 0,
-    "lastSuccessfulFetchAt": "2026-10-07T22:01:15.964Z"
+    "lastSuccessfulFetchAt": "2026-12-18T00:47:07.827Z"
   },
   {
     "id": "note-necfb1a7c31f2",
