@@ -4547,7 +4547,7 @@
     "contentFingerprint": "97d24e34c2f2221b26441970a195abf7ef9ef3624cc777ff3c5bdf64d2ba3af0",
     "extractorVersion": "2.0.1",
     "status": "removed",
-    "consecutiveFetchFailures": 246,
+    "consecutiveFetchFailures": 247,
     "lastSuccessfulFetchAt": "2026-08-12T15:16:21.541Z"
   },
   {
@@ -7687,5 +7687,67 @@
     "status": "active",
     "consecutiveFetchFailures": 0,
     "lastSuccessfulFetchAt": "2026-12-16T16:05:57.256Z"
+  },
+  {
+    "id": "note-n51e90ba63255",
+    "source": "note",
+    "sourceArticleId": "n51e90ba63255",
+    "sourceUrl": "https://note.com/nibimusashino/n/n51e90ba63255",
+    "canonicalUrl": "https://note.com/nibimusashino/n/n51e90ba63255",
+    "title": "マンスリーチャレンジ12月漫頂SP【モチベ】【検証】【ブリグソク】",
+    "authorName": "nibi",
+    "publishedAt": "2026-12-22T10:43:27.000Z",
+    "battleFormat": "single",
+    "regulationId": "M-A",
+    "builderSeasonId": "season-m1",
+    "result": "優勝",
+    "pokemonSlugs": [],
+    "tags": [
+      "雑記",
+      "ポケモン",
+      "検証",
+      "漫才頂上決戦",
+      "シングルバトル",
+      "マンスリーチャレンジ",
+      "ポケモンチャンピオンズ",
+      "M-1"
+    ],
+    "summary": "M-1のシングル構築記事です。優勝。採用ポケモンと構築の詳細は元記事で確認できます。",
+    "thumbnail": {
+      "url": "https://assets.st-note.com/production/uploads/images/353482620/rectangle_large_type_2_e9121077e0e19965d4b54a18fad50856.jpeg",
+      "source": "structured-data",
+      "alt": "マンスリーチャレンジ12月漫頂SP【モチベ】【検証】【ブリグソク】のサムネイル",
+      "width": 1196,
+      "height": 626
+    },
+    "collectionCompleteness": "metadata-only",
+    "extractionConfidence": 0.9,
+    "missingFields": [
+      "pokemonSlugs"
+    ],
+    "teamExtractionMethod": null,
+    "teamExtractionIssue": "team-unresolved-pokemon",
+    "extractionEvidence": null,
+    "qualityScore": {
+      "targetGameConfidence": 0.6,
+      "formatConfidence": 0.5,
+      "seasonConfidence": 0.625,
+      "teamConfidence": 0,
+      "overallConfidence": 0.405
+    },
+    "pokemonNameResolutionStats": {
+      "exact": 0,
+      "alias": 0,
+      "decorated": 0,
+      "ambiguous": 0,
+      "unresolved": 3
+    },
+    "firstCollectedAt": "2026-12-24T01:58:08.318Z",
+    "lastCollectedAt": "2026-12-24T01:58:08.318Z",
+    "contentFingerprint": "14aed18b17e7182acfb3616d2a13c058648bcd88cfb22702329d1d9dcfe24b56",
+    "extractorVersion": "2.0.1",
+    "status": "active",
+    "consecutiveFetchFailures": 0,
+    "lastSuccessfulFetchAt": "2026-12-24T01:58:08.318Z"
   }
 ]
