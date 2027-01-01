@@ -4547,7 +4547,7 @@
     "contentFingerprint": "97d24e34c2f2221b26441970a195abf7ef9ef3624cc777ff3c5bdf64d2ba3af0",
     "extractorVersion": "2.0.1",
     "status": "removed",
-    "consecutiveFetchFailures": 278,
+    "consecutiveFetchFailures": 279,
     "lastSuccessfulFetchAt": "2026-08-12T15:16:21.541Z"
   },
   {
@@ -5780,7 +5780,7 @@
     "sourceUrl": "https://note.com/shigeru_887/n/nc5b6d03fc981",
     "canonicalUrl": "https://note.com/shigeru_887/n/nc5b6d03fc981",
     "title": "[Pokémon Champions M-3 Singles Final Rating 2409] Dragapult–Tinkaton–Charizard: Team Development and Evaluation",
-    "authorName": "シゲル｜Shigeru Lab",
+    "authorName": "シゲル",
     "publishedAt": "2026-09-13T17:09:34.000Z",
     "battleFormat": "single",
     "regulationId": "M-B",
@@ -5828,12 +5828,12 @@
       "unresolved": 0
     },
     "firstCollectedAt": "2026-09-13T18:59:21.594Z",
-    "lastCollectedAt": "2026-11-14T20:44:55.312Z",
-    "contentFingerprint": "242f7af499e3ec70dc08675fdc0c89d3e4c58db4483c15a5f57e4477eb3af504",
+    "lastCollectedAt": "2027-01-01T09:51:32.372Z",
+    "contentFingerprint": "9d917680384f413651b4d163c6146571767c8fec50a053234ff04e038b5de7ad",
     "extractorVersion": "2.0.1",
     "status": "active",
     "consecutiveFetchFailures": 0,
-    "lastSuccessfulFetchAt": "2026-11-14T20:44:55.312Z"
+    "lastSuccessfulFetchAt": "2027-01-01T09:51:32.372Z"
   },
   {
     "id": "note-n1129e2e9f35d",
